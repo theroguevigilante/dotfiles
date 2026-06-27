@@ -32,5 +32,5 @@ command lf "$@" 3>&-
 
 exec 3>&-
 kill -9 $UB_PID 2>/dev/null
-kill -9 $WATCHER_PID 2>/dev/null
+# kill -9 $WATCHER_PID 2>/dev/null
 rm -f "$FIFO_UEBERZUG" 2>/dev/null
