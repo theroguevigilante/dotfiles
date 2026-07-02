@@ -38,5 +38,6 @@ application/x-extension-shtml=firefox.desktop;zen.desktop;
 application/xhtml+xml=firefox.desktop;zen.desktop;
 application/x-extension-xhtml=firefox.desktop;zen.desktop;
 application/x-extension-xht=firefox.desktop;zen.desktop;
+image/svg+xml=nsxiv.desktop;
 
 [Removed Associations]
