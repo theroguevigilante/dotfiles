@@ -1,9 +1,9 @@
-#!/bin/bash
+#!/bin/sh
 
 dunstconf="${XDG_CONFIG_HOME:-$HOME/.config}/dunst/dunstrc"
 zathuraconf="${XDG_CONFIG_HOME:-$HOME/.config}/zathura/zathurarc"
 
-source "${XDG_CACHE_HOME:-$HOME/.cache}/wal/colors.sh"
+. "${XDG_CACHE_HOME:-$HOME/.cache}/wal/colors.sh"
 
 mkdir -p "${dunstconf%/*}" "${zathuraconf%/*}"
 
@@ -14,16 +14,16 @@ ln -sf "${XDG_CACHE_HOME:-$HOME/.cache}/wal/dunstrc" "$dunstconf"
 ln -sf "${XDG_CACHE_HOME:-$HOME/.cache}/wal/zathurarc" "$zathuraconf"
 
 fix_sequences() {
-        e=$'\e'
+        e=$(printf '\033')
         sequences=$(cat)
-        foreground_color="$(echo -e "${sequences}\c" | grep --color=never -Eo "${e}]10[^${e}\\\\]*?${e}\\\\" | grep --color=never -Eo "#[0-9A-Fa-f]{6}")"
-        background_color="$(echo -e "${sequences}\c" | grep --color=never -Eo "${e}]11[^${e}\\\\]*?${e}\\\\" | grep --color=never -Eo "#[0-9A-Fa-f]{6}")"
-        cursor_color="$(echo -e "${sequences}\c" | grep --color=never -Eo "${e}]12[^${e}\\\\]*?${e}\\\\" | grep --color=never -Eo "#[0-9A-Fa-f]{6}")"
+        foreground_color="$(printf '%s' "$sequences" | grep --color=never -Eo "${e}]10[^${e}\\\\]*?${e}\\\\" | grep --color=never -Eo "#[0-9A-Fa-f]{6}")"
+        background_color="$(printf '%s' "$sequences" | grep --color=never -Eo "${e}]11[^${e}\\\\]*?${e}\\\\" | grep --color=never -Eo "#[0-9A-Fa-f]{6}")"
+        cursor_color="$(printf '%s' "$sequences" | grep --color=never -Eo "${e}]12[^${e}\\\\]*?${e}\\\\" | grep --color=never -Eo "#[0-9A-Fa-f]{6}")"
 
-	for term in /dev/pts/{0..9}*; do
-		echo -e "\e]4;256;${cursor_color}\a\c" > "${term}" 2>/dev/null
-		echo -e "\e]4;258;${background_color}\a\c" > "${term}" 2>/dev/null
-		echo -e "\e]4;259;${foreground_color}\a\c" > "${term}" 2>/dev/null
+	for term in /dev/pts/*; do
+		printf '\033]4;256;%s\007' "$cursor_color" > "${term}" 2>/dev/null
+		printf '\033]4;258;%s\007' "$background_color" > "${term}" 2>/dev/null
+		printf '\033]4;259;%s\007' "$foreground_color" > "${term}" 2>/dev/null
 	done
 }
 

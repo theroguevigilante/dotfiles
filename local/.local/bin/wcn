@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 # wcn, WiFi Connect (nmcli + dmenu, modelled on bcn)
 
