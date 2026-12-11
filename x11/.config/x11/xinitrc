@@ -16,3 +16,14 @@ fi
 # Activate dbus variables
 dbus-update-activation-environment --all
 dbus-launch ssh-agent dwm
+
+# Logout cleanup: stop per-user services so the next login launches a
+# fresh runsvdir with current session env (a fossilized runsvdir from a
+# previous login wedges Pulse/dunst on its stale D-Bus session).
+for s in "$HOME/.config/runit/sv/"*; do
+	[ -d "$s" ] && sv down "$s" 2>/dev/null
+done
+sleep 1
+pkill -u "$(id -un)" -x runsv 2>/dev/null
+pkill -u "$(id -un)" -x runsvdir 2>/dev/null
+exit 0
