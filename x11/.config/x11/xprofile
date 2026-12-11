@@ -19,7 +19,7 @@ export PASSWORD_STORE_CLIP_TIME=15
 /usr/bin/lxpolkit &
 # Per-user runit services (audio/session daemons in ~/.config/runit/sv,
 # stowed from dotfiles/runit). pgrep -u: pidof also matches root's runsvdir.
-pgrep -u "$(id -un)" -q -x runsvdir || setsid runsvdir "$HOME/.config/runit/sv" >>"$HOME/.cache/runit-user.log" 2>&1 &
+pgrep -u "$(id -un)" -x runsvdir >/dev/null || setsid runsvdir "$HOME/.config/runit/sv" >>"$HOME/.cache/runit-user.log" 2>&1 &
 for program in $autostart; do
 	pidof -sx "$program" || "$program" &
 done >/dev/null 2>&1
