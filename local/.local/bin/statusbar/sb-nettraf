@@ -20,7 +20,9 @@ update() {
     cache=/tmp/${1##*/}
     [ -f "$cache" ] && read -r old < "$cache" || old=0
     printf %d\\n "$sum" > "$cache"
-    printf %d\\n $(( sum - old ))
+    delta=$(( sum - old ))
+    [ "$delta" -lt 0 ] && delta=0
+    printf %d\\n "$delta"
 }
 
 rx=$(update /sys/class/net/[ew]*/statistics/rx_bytes)
