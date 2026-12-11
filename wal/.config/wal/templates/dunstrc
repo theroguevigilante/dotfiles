@@ -6,22 +6,22 @@
     offset = 0x19
     padding = 2
     horizontal_padding = 2
-    transparency = 25
+    transparency = 10
     font = Monospace 12
     format = "<b>%s</b>\n%b"
 
 [urgency_low]
-    background = "{color0}" # color0
-    foreground = "{color8}" # color8
+    background = "{background}"
+    foreground = "{foreground}"
     timeout = 3
 
 [urgency_normal]
-    foreground = "{color15}" # color15
-    background = "{color4}" # color4
+    foreground = "{foreground}"
+    background = "{background}"
     timeout = 5
 
 [urgency_critical]
-    background = "{color1}" # color1
-    foreground = "{color15}" # color15
+    background = "#b91c1c"
+    foreground = "#ffffff"
     frame_color = "{color11}" # color11
     timeout = 10
