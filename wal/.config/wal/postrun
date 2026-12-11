@@ -29,4 +29,14 @@ fix_sequences() {
 
 fix_sequences <"${XDG_CACHE_HOME:-$HOME/.cache}/wal/sequences"
 
+# dwm/xresources link: publish wal colors for xrdb (dwm reloads via Mod+F5,
+# triggered by setbg after wal runs). Separate file keeps the tracked
+# xresources clean; xprofile merges it at session start if present.
+walx="${XDG_CACHE_HOME:-$HOME/.cache}/wal/colors.Xresources"
+	if [ -f "$walx" ] && ! grep -q '{' "$walx"; then
+	mkdir -p "$HOME/.local/share/wal"
+	cp "$walx" "$HOME/.local/share/wal/xresources-wal"
+	xrdb -merge "$HOME/.local/share/wal/xresources-wal" 2>/dev/null
+fi
+
 pkill dunst; setsid -f dunst
