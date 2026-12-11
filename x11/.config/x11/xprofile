@@ -8,7 +8,7 @@ xrandr --dpi 120
 setbg &			# set the background with the `setbg` script
 xrdb ${XDG_CONFIG_HOME:-$HOME/.config}/x11/xresources & xrdbpid=$!	# Uncomment to use Xresources colors/settings on startup
 
-autostart="dunst mpd picom unclutter pipewire remapd"
+autostart="picom unclutter remapd"
 # DPI Scale
 export GDK_DPI_SCALE=1.28
 export QT_SCALE_FACTOR=1.28
@@ -17,6 +17,9 @@ export PASSWORD_STORE_CLIP_TIME=15
 # /home/naimish/tuf-fan-boost-notification/FanNotifications.sh &
 # GUI Polkit
 /usr/bin/lxpolkit &
+# Per-user runit services (audio/session daemons in ~/.config/runit/sv,
+# stowed from dotfiles/runit). pgrep -u: pidof also matches root's runsvdir.
+pgrep -u "$(id -un)" -q -x runsvdir || setsid runsvdir "$HOME/.config/runit/sv" >>"$HOME/.cache/runit-user.log" 2>&1 &
 for program in $autostart; do
 	pidof -sx "$program" || "$program" &
 done >/dev/null 2>&1
