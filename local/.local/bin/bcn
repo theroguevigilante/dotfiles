@@ -1,24 +1,31 @@
 #!/bin/bash
 
-#bcn, Bluetooth Connect
+# bcn, Bluetooth Connect
 
-bluetoothctl scan on
-device_amount=$(bluetoothctl devices | wc -l)
+# Scan briefly so nearby devices are discovered, then list known devices.
+bluetoothctl scan on >/dev/null 2>&1
+sleep 5
+bluetoothctl scan off >/dev/null 2>&1
 
-if [[ $device_amount = 1 ]]; then
-	MAC=$(bluetoothctl devices | awk {'print $2'})
-		[ -z $MAC ] && MAC=NoDeviceFound # Prevents accidental disconnect error
-else
-	select=$(bluetoothctl devices | awk {'print $3'} | dmenu -l 10 -fn Monospace-15)
-	MAC=$(bluetoothctl devices | grep $select | awk {'print $2'})
-		[ -z $MAC ] && MAC=NoDeviceFound # Prevents accidental disconnect error
-fi
+devices=$(bluetoothctl devices)
+[ -z "$devices" ] && { notify-send "No Bluetooth devices found"; exit 1; }
 
-connect=$(bluetoothctl info $MAC | grep Connected: | awk '{print $2}')
+# Menu entries keep the full device name, with the MAC in brackets so
+# same-named devices stay distinguishable and selectable.
+select=$(printf '%s\n' "$devices" |
+	sed -E 's/^Device ([0-9A-F:]{17}) (.*)$/\2 [\1]/' |
+	dmenu -l 10 -fn Monospace-15) || exit 0
+[ -z "$select" ] && exit 0
+
+MAC=$(printf '%s' "$select" | grep -oE '([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}')
+[ -z "$MAC" ] && { notify-send "Could not parse device address"; exit 1; }
+name=$(printf '%s' "$select" | sed -E 's/ \[[0-9A-Fa-f:]+\]$//')
+
+connect=$(bluetoothctl info "$MAC" | grep Connected: | awk '{print $2}')
 if [[ $connect = no ]]; then
-	notify-send "Attempting to connect to $select"
-	bluetoothctl connect $MAC || notify-send "Failed to Connect"
+	notify-send "Attempting to connect to $name"
+	bluetoothctl connect "$MAC" || notify-send "Failed to Connect"
 elif [[ $connect = yes ]]; then
-	notify-send "Attempting to disconnect $select"
-	bluetoothctl disconnect $MAC
+	notify-send "Attempting to disconnect $name"
+	bluetoothctl disconnect "$MAC"
 fi
