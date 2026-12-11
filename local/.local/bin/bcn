@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 # bcn, Bluetooth Connect
 
@@ -8,24 +8,27 @@ sleep 5
 bluetoothctl scan off >/dev/null 2>&1
 
 devices=$(bluetoothctl devices)
-[ -z "$devices" ] && { notify-send "No Bluetooth devices found"; exit 1; }
+[ -n "$devices" ] || { notify-send "No Bluetooth devices found"; exit 1; }
 
 # Menu entries keep the full device name, with the MAC in brackets so
 # same-named devices stay distinguishable and selectable.
-select=$(printf '%s\n' "$devices" |
+sel=$(printf '%s\n' "$devices" |
 	sed -E 's/^Device ([0-9A-F:]{17}) (.*)$/\2 [\1]/' |
 	dmenu -l 10 -fn Monospace-15) || exit 0
-[ -z "$select" ] && exit 0
+[ -n "$sel" ] || exit 0
 
-MAC=$(printf '%s' "$select" | grep -oE '([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}')
-[ -z "$MAC" ] && { notify-send "Could not parse device address"; exit 1; }
-name=$(printf '%s' "$select" | sed -E 's/ \[[0-9A-Fa-f:]+\]$//')
+mac=$(printf '%s\n' "$sel" | awk '{ sub(/.*\[/, ""); sub(/\]$/, ""); print }')
+name=$(printf '%s\n' "$sel" | sed 's/ \[[^]]*\]$//')
 
-connect=$(bluetoothctl info "$MAC" | grep Connected: | awk '{print $2}')
-if [[ $connect = no ]]; then
-	notify-send "Attempting to connect to $name"
-	bluetoothctl connect "$MAC" || notify-send "Failed to Connect"
-elif [[ $connect = yes ]]; then
-	notify-send "Attempting to disconnect $name"
-	bluetoothctl disconnect "$MAC"
-fi
+# Connect-only: never disconnect an already-connected device.
+case "$(bluetoothctl info "$mac")" in
+*"Connected: yes"*)
+	notify-send "Already connected to $name"
+	exit 0
+	;;
+esac
+
+notify-send "Connecting to $name"
+bluetoothctl connect "$mac" >/dev/null 2>&1 &&
+	notify-send "Connected to $name" ||
+	notify-send "Failed to connect to $name"
