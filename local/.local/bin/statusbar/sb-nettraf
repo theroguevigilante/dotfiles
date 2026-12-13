@@ -17,7 +17,7 @@ update() {
         read -r i < "$arg"
         sum=$(( sum + i ))
     done
-    cache=/tmp/${1##*/}
+    cache=/tmp/${dev}_${1##*/}
     [ -f "$cache" ] && read -r old < "$cache" || old=0
     printf %d\\n "$sum" > "$cache"
     delta=$(( sum - old ))
@@ -25,7 +25,13 @@ update() {
     printf %d\\n "$delta"
 }
 
-rx=$(update /sys/class/net/[ew]*/statistics/rx_bytes)
-tx=$(update /sys/class/net/[ew]*/statistics/tx_bytes)
+dev=$(ip route show default 2>/dev/null | awk 'NR==1 { for (i=1; i<=NF; i++) if ($i == "dev") print $(i+1) }')
+if [ -n "$dev" ] && [ -f "/sys/class/net/$dev/statistics/rx_bytes" ]; then
+	rx=$(update "/sys/class/net/$dev/statistics/rx_bytes")
+	tx=$(update "/sys/class/net/$dev/statistics/tx_bytes")
+else
+	rx=0
+	tx=0
+fi
 
 printf "🔻%4sB 🔺%4sB\\n" $(numfmt --to=iec $rx $tx)
