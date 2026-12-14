@@ -30,6 +30,10 @@ _comp_options+=(globdots)		# Include hidden files.
 # vi mode
 bindkey -v
 export KEYTIMEOUT=1
+# Bracketed paste markers leak into vi mode (ESC enters vicmd, the closing
+# ~ toggles the case of the last pasted char). Disable the negotiation;
+# pasting then behaves like st did.
+unset zle_bracketed_paste
 
 # Use vim keys in tab complete menu:
 bindkey -M menuselect 'h' vi-backward-char
