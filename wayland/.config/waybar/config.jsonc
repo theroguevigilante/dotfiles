@@ -74,11 +74,6 @@
     "interval": 10,
     "on-click": "env BLOCK_BUTTON=1 sb-cpu"
   },
-  "custom/doppler": {
-    "exec": "sb-doppler",
-    "interval": 60,
-    "on-click": "env BLOCK_BUTTON=1 sb-doppler"
-  },
   "custom/forecast": {
     "exec": "sb-forecast",
     "interval": 1800,
