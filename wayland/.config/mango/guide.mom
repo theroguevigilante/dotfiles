@@ -1,0 +1,196 @@
+.de LI
+.LIST
+.SHIFT_LIST 10p
+..
+.PARA_SPACE 1m
+.TITLE "\s+(10A Friendly Guide to Mango!\s0"
+.AUTHOR "\s+5the Mango rice\s0"
+.DOCTYPE    DEFAULT
+.COPYSTYLE  FINAL
+.PRINTSTYLE TYPESET
+.PT_SIZE 12
+.START
+.PP
+Use vim keys (\f(CWh/j/k/l\fP) to navigate this document.
+Pressing \f(CWs\fP will fit it to window width (\f(CWa\fP to revert).
+\f(CWK\fP and \f(CWJ\fP zoom in and out.
+\f(CWSuper+f\fP to toggle fullscreen.
+\f(CWq\fP to quit.
+\f(CW/\fP to search for text.
+(These are general binds set for \fBzathura\fP, the pdf reader.)
+.LI
+.ITEM
+\f(CWMod+F1\fP will show this document at any time.
+.ITEM
+By \f(CWMod\fP, I mean the Super Key, usually known as "the Windows Key."
+.LIST OFF
+.HEADING 1 "Welcome!"
+.HEADING 2 "Basic goals and principles of this system:"
+.LI
+.ITEM
+\fBNaturalness\fP \(en
+Remove the border between mind and matter:
+everything important should be as few keypresses as possible away from you.
+.ITEM
+\fBEconomy\fP \(en
+Programs should be simple and light on system resources and highly extensible.
+.ITEM
+\fBKeyboard/vim-centrality\fP \(en
+All terminal programs use vim keys when possible.
+Your hands never need leave the home row.
+.ITEM
+\fBDecentralization\fP \(en
+This system is a web of small, modifiable and replaceable programs.
+.LIST OFF
+.PP
+This is \fBmangowm\fP, a Wayland compositor built for people who like dwm,
+with tags instead of workspaces and a config file instead of C patches.
+The old X11 dwm session still exists on \f(CWtty1\fP if you ever want it back.
+.PP
+All custom configuration lives in the \fBdotfiles\fP repo, on the
+\f(CWwayland\fP branch, stowed into place.
+This document is \f(CW~/.config/mango/guide.mom\fP.
+.HEADING 1 "Moving Around"
+.HEADING 2 "Tags and layouts"
+.LI
+.ITEM
+\f(CWMod+1..9\fP \(en view tag. \f(CWMod+Ctrl+1..9\fP toggles it with the others.
+\f(CWMod+Shift+1..9\fP moves the window there. \f(CWMod+0\fP views everything.
+.ITEM
+\f(CWMod+j/k\fP \(en focus in the stack. \f(CWMod+Shift+j/k\fP moves the window in it.
+.ITEM
+\f(CWMod+t\fP tile, \f(CWMod+y\fP dwindle, \f(CWMod+u\fP deck, \f(CWMod+Shift+u\fP monocle,
+\f(CWMod+i\fP center tile. \f(CWMod+Shift+t/y/i\fP give their siblings.
+.ITEM
+\f(CWMod+h/l\fP \(en master area size. \f(CWMod+o\fP \(en more/fewer master windows.
+\f(CWMod+z/x\fP \(en gaps. \f(CWMod+a\fP \(en toggle gaps.
+.ITEM
+\f(CWMod+g\fP and \f(CWMod+;\fP \(en previous/next tag. \f(CWMod+Tab\fP \(en last tag.
+.LIST OFF
+.HEADING 2 "Windows"
+.LI
+.ITEM
+\f(CWMod+q\fP closes. \f(CWMod+f\fP fullscreens. \f(CWMod+Shift+space\fP floats.
+.ITEM
+\f(CWMod+s\fP \(en sticky/global: the window shows on every tag.
+This is also the cure for games that go black when you switch tags.
+.ITEM
+\f(CWMod+'\fP \(en scratchpad. \f(CWMod+Shift+Return\fP \(en scratch terminal.
+.ITEM
+\f(CWMod+v\fP \(en overview: every window at a glance.
+.ITEM
+\f(CWMod+Left/Right\fP \(en focus monitor. \f(CWMod+Shift+Left/Right\fP \(en send window there.
+.LIST OFF
+.HEADING 1 "The Bar"
+.PP
+The left side is Mango's tags, layout and window title.
+The right side is \fBwaybar\fP: native modules for memory, volume, battery,
+clock and network, plus custom modules from \f(CW~/.local/bin/statusbar/\fP
+(the same scripts dwmblocks used).
+Each module is a script you can read and edit.
+.PP
+Notifications are \fBmako\fP on Wayland (\fBdunst\fP on X).
+.HEADING 1 "Programs"
+.HEADING 2 "Terminal: foot"
+.PP
+\fBfoot\fP is the Wayland terminal.
+It carries st's shortcuts now (Alt-based):
+.LI
+.ITEM
+\f(CWAlt+c\fP copy, \f(CWAlt+v\fP paste, \f(CWShift+Insert\fP paste the selection.
+.ITEM
+\f(CWAlt+PageUp/PageDown\fP and \f(CWAlt+u/d\fP \(en scrollback.
+\f(CWAlt+k/j\fP \(en line scroll.
+.ITEM
+\f(CWAlt+Shift+PageUp/Up/k\fP \(en bigger font, its PageDown/Down/j \(en smaller,
+\f(CWAlt+Shift+Home\fP \(en reset.
+.LIST OFF
+.PP
+Colors come from \fBwal\fP (see below), and the background is translucent
+over the blurred wallpaper.
+.HEADING 2 "Launcher: fuzzel"
+.LI
+.ITEM
+\f(CWMod+d\fP \(en application launcher (\fBfuzzel\fP, exact matching).
+\f(CWMod+Shift+d\fP \(en \fBpassmenu\fP for passwords.
+.ITEM
+The scripts that used \fBdmenu\fP keep working: \f(CW~/.local/bin/dmenu\fP is a
+shim that runs fuzzel on Wayland and real dmenu on X.
+.LIST OFF
+.HEADING 2 "Never Touch a Mouse Again"
+.LI
+.ITEM
+\f(CWMod+Return\fP \(en terminal. \f(CWMod+w\fP \(en browser. \f(CWMod+e\fP \(en mail.
+\f(CWMod+r\fP \(en file manager (\fBlf\fP). \f(CWMod+m\fP \(en music (\fBncmpcpp\fP).
+.ITEM
+\f(CWMod+p\fP \(en play/pause music, \f(CWMod+comma\fP and \f(CWMod+period\fP \(en prev/next.
+.ITEM
+\f(CWMod+Backspace\fP \(en system menu (lock, leave, reboot, shutdown...).
+.LIST OFF
+.HEADING 1 "Your Scripts"
+.PP
+Everything custom is in \f(CW~/.local/bin/\fP (the dotfiles repo).
+.LI
+.ITEM
+\f(CWpowermode\fP \(en the single owner of CPU/GPU power state:
+\f(CWhush\fP (quiet), \f(CWlock\fP (balanced), \f(CWunlock\fP (performance).
+Run it bare for a menu. \f(CWpowermode status\fP shows the mode and temps.
+.ITEM
+\f(CWfan-rpm\fP \(en real CPU/GPU fan RPM from the EC (sensors show a fake 0).
+.ITEM
+\f(CWbtmic\fP \(en Bluetooth earbuds: microphone on/off (call profile; sound
+quality drops while the mic is on, that is Bluetooth, not a bug).
+.ITEM
+\f(CWbcn\fP / \f(CWwcn\fP \(en Bluetooth / WiFi connect menus.
+.ITEM
+\f(CWdisplayselect-wl\fP (also \f(CWMod+F3\fP) \(en arrange monitors with wlr-randr.
+\f(CWmango-idle on/off\fP \(en pause auto-lock/blank while gaming.
+.ITEM
+\f(CWsetbg\fP \(en set wallpaper (run it with an image path or directory).
+.ITEM
+\f(CWMod+Print\fP \(en screenshot, \f(CWShift+Print\fP \(en region.
+.LIST OFF
+.HEADING 1 "Colors and Wallpaper"
+.PP
+\fBwal\fP reads the wallpaper and writes a color palette.
+Templates turn that palette into configs for foot, fuzzel, mako, waybar,
+cava, swaylock and the Mango borders, and the running programs are reloaded.
+Change wallpaper with \f(CWsetbg\fP: everything follows it.
+.PP
+A contrast guard keeps the terminal colors readable even on a dark wallpaper.
+.PP
+The X11 side still does its own thing (\f(CWMod+F5\fP reloads dwm's colors).
+.HEADING 1 "Logging In"
+.LI
+.ITEM
+\f(CWtty1\fP \(en a normal login prompt (log in and X starts, as always).
+.ITEM
+\f(CWtty2\fP \(en \fBly\fP, the minimal text login screen.
+Choose \fIMango\fP for the Wayland session or \fIXinitrc\fP for dwm.
+.LIST OFF
+.PP
+If a session fails to start, read \f(CW~/.local/state/ly-session.log\fP.
+.HEADING 1 "FAQ"
+.HEADING 2 "Audio stopped working / no devices in the mixer"
+.PP
+The PipeWire stack occasionally wedges. The cure:
+\f(CWsv down ~/.config/runit/sv/pipewire\fP,
+kill leftover \f(CWpipewire\fP/\f(CWwireplumber\fP processes,
+remove \f(CW/run/user/1000/pipewire-0*\fP and \f(CWpulse/native\fP,
+then \f(CWsv up ~/.config/runit/sv/pipewire\fP.
+.HEADING 2 "A game goes black when I switch tags"
+.PP
+Make it sticky (\f(CWMod+s\fP) or play it windowed.
+Vulkan windows do not always survive being hidden.
+.HEADING 2 "Something looks too small or too big"
+.PP
+Wayland scales per display, not with X's DPI hacks.
+The monitor rule in \f(CW~/.config/mango/config.conf\fP sets scale and refresh;
+per-app sizes live in each program's config (foot's font size,
+Zen's \f(CWlayout.css.devPixelsPerPx\fP).
+.HEADING 2 "Where is the config for...?"
+.PP
+\f(CW~/.config/mango/config.conf\fP is Mango.
+\f(CW~/.config/waybar/\fP, \f(CW~/.config/foot/\fP, \f(CW~/.config/fuzzel/\fP,
+\f(CW~/.config/mako/\fP are the others.
+They are all symlinks into \f(CW~/dotfiles\fP \(en edit there, not here.
