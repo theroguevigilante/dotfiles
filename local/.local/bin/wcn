@@ -7,8 +7,15 @@ iface=$(nmcli -t -f DEVICE,TYPE device | awk -F: '$2=="wifi"{print $1; exit}')
 
 nmcli radio wifi on >/dev/null 2>&1
 
-# --rescan yes blocks until the scan finishes. List is signal-sorted.
-list=$(nmcli -t -f SIGNAL,SSID,SECURITY,IN-USE dev wifi list --rescan yes 2>/dev/null)
+# Show the cached list instantly and refresh it in the background for the
+# next run. Only block waiting for a scan when the cache is empty. List is
+# signal-sorted.
+list=$(nmcli -t -f SIGNAL,SSID,SECURITY,IN-USE dev wifi list --rescan no 2>/dev/null)
+if [ -z "$list" ]; then
+	list=$(nmcli -t -f SIGNAL,SSID,SECURITY,IN-USE dev wifi list --rescan yes 2>/dev/null)
+else
+	(nmcli device wifi rescan >/dev/null 2>&1 &)
+fi
 [ -z "$list" ] && { notify-send "No WiFi networks found"; exit 1; }
 
 # Menu: strongest entry per SSID, hidden (empty) SSIDs skipped,

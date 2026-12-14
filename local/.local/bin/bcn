@@ -2,20 +2,31 @@
 
 # bcn, Bluetooth Connect
 
-# Scan briefly so nearby devices are discovered, then list known devices.
-bluetoothctl scan on >/dev/null 2>&1
-sleep 5
-bluetoothctl scan off >/dev/null 2>&1
+scan() {
+	bluetoothctl scan on >/dev/null 2>&1
+	sleep 5
+	bluetoothctl scan off >/dev/null 2>&1
+}
 
+# Known devices list instantly; only pay for a scan when nothing is known.
 devices=$(bluetoothctl devices)
+if [ -z "$devices" ]; then
+	scan
+	devices=$(bluetoothctl devices)
+fi
 [ -n "$devices" ] || { notify-send "No Bluetooth devices found"; exit 1; }
 
 # Menu entries keep the full device name, with the MAC in brackets so
-# same-named devices stay distinguishable and selectable.
-sel=$(printf '%s\n' "$devices" |
-	sed -E 's/^Device ([0-9A-F:]{17}) (.*)$/\2 [\1]/' |
-	dmenu -l 10 -fn Monospace-15) || exit 0
+# same-named devices stay distinguishable and selectable. The extra entry
+# refreshes the list on demand instead of scanning on every invocation.
+sel=$( { printf '%s\n' "$devices" |
+	sed -E 's/^Device ([0-9A-F:]{17}) (.*)$/\2 [\1]/'
+	printf '⋯ scan for new devices\n'; } | dmenu -l 10 -fn Monospace-15) || exit 0
 [ -n "$sel" ] || exit 0
+
+case "$sel" in
+	'⋯ scan for new devices') scan; exec "$0" ;;
+esac
 
 mac=$(printf '%s\n' "$sel" | awk '{ sub(/.*\[/, ""); sub(/\]$/, ""); print }')
 name=$(printf '%s\n' "$sel" | sed 's/ \[[^]]*\]$//')
