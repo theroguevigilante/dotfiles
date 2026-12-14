@@ -49,6 +49,12 @@ if [ -n "$WAYLAND_DISPLAY" ]; then
 		printf 'urgent_color=0x%sff\n' "${color1#?}"
 		printf 'root_color=0x%sff\n' "${background#?}"
 	} > "${XDG_CACHE_HOME:-$HOME/.cache}/wal/mango-theme.conf"
+	# Let the compositor blur show through the launcher.
+	f="${XDG_CACHE_HOME:-$HOME/.cache}/wal/colors-fuzzel.ini"
+	if [ -f "$f" ]; then
+		sed 's/^background=\([0-9a-fA-F]\{6\}\)ff$/background=\1cc/' "$f" > "$f.tmp" &&
+			mv "$f.tmp" "$f"
+	fi
 	command -v mmsg >/dev/null 2>&1 && mmsg dispatch reload_config 2>/dev/null
 	pkill -USR2 -x waybar 2>/dev/null
 	command -v makoctl >/dev/null 2>&1 && makoctl reload 2>/dev/null
