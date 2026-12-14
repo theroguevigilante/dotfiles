@@ -1,0 +1,32 @@
+# swaylock - generated from wal (template: dotfiles/wal/.config/wal/templates/swaylock-config)
+
+# Show the current wallpaper, dimmed by the alpha in the colors below.
+image=/home/naimish/.local/share/bg
+scaling=fill
+
+color={background}cc
+inside-color={background}aa
+inside-clear-color={background}aa
+inside-ver-color={background}aa
+inside-wrong-color={background}aa
+ring-color={color4}
+ring-clear-color={color7}
+ring-ver-color={color2}
+ring-wrong-color={color1}
+key-hl-color={color4}
+bs-hl-color={color1}
+caps-lock-key-hl-color={color3}
+caps-lock-bs-hl-color={color1}
+separator-color={color8}
+
+text-color={foreground}
+text-clear-color={foreground}
+text-ver-color={foreground}
+text-wrong-color={color1}
+
+font=monospace
+font-size=24
+indicator-radius=180
+indicator-thickness=8
+indicator-idle-visible
+show-failed-attempts
