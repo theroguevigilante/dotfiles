@@ -1,37 +1,47 @@
-/* gruvbox to match st */
+/* wal colors, regenerated on wallpaper change */
+@import url("file:///home/naimish/.cache/wal/colors-waybar.css");
+
 * {
   font-family: monospace;
-  font-size: 12px;
+  font-size: 13px;
   min-height: 0;
 }
 
 window#waybar {
-  background: #282828;
-  color: #ebdbb2;
-  border-bottom: 1px solid #3c3836;
+  background: @background;
+  color: @foreground;
+  border-bottom: 1px solid alpha(@foreground, 0.15);
 }
 
 #workspaces button {
-  padding: 0 6px;
-  color: #928374;
+  padding: 0 8px;
+  margin: 4px 2px;
+  border-radius: 6px;
+  color: @foreground;
   background: transparent;
+  opacity: 0.55;
+}
+
+#workspaces button.occupied {
+  opacity: 0.85;
 }
 
 #workspaces button.active {
-  color: #282828;
-  background: #d79921;
-  border-radius: 4px;
-}
-
-#workspaces button:hover {
-  color: #d79921;
-  box-shadow: none;
-  text-shadow: none;
+  opacity: 1;
+  background: @color4;
+  color: @background;
 }
 
 #workspaces button.urgent {
-  background: #cc241d;
-  color: #ebdbb2;
+  opacity: 1;
+  background: @color1;
+  color: @background;
+}
+
+#workspaces button:hover {
+  opacity: 1;
+  box-shadow: none;
+  text-shadow: none;
 }
 
 #layout,
@@ -40,20 +50,34 @@ window#waybar {
 #battery,
 #network,
 #pulseaudio,
-#tray {
+#memory,
+#tray,
+#custom-rec,
+#custom-tasks,
+#custom-bluebat,
+#custom-music,
+#custom-pacpackages,
+#custom-news,
+#custom-torrent,
+#custom-cpu,
+#custom-doppler,
+#custom-forecast,
+#custom-mailbox,
+#custom-nettraf {
   padding: 0 8px;
-  background: #282828;
-  color: #ebdbb2;
+  margin: 4px 0;
+  color: @foreground;
 }
 
 #window {
-  color: #a89984;
+  color: alpha(@foreground, 0.7);
+  font-style: italic;
 }
 
 #battery.warning {
-  color: #d79921;
+  color: @color3;
 }
 
 #battery.critical {
-  color: #cc241d;
+  color: @color1;
 }

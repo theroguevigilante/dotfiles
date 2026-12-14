@@ -1,15 +1,15 @@
 // waybar for the mangowm session - mirrors the dwmblocks module order
-// (left: mango native tag/layout/title, right: the sb-* scripts in dwmblocks order)
+// Native modules where waybar has them; sb-* customs only where it doesn't.
 {
   "layer": "top",
   "position": "top",
-  "height": 30,
+  "height": 32,
   "spacing": 4,
   "modules-left": ["mango/workspaces", "mango/layout", "mango/window"],
   "modules-right": [
     "custom/rec", "custom/tasks", "custom/bluebat", "custom/music",
     "custom/pacpackages", "custom/news", "custom/torrent",
-    "custom/memory", "custom/cpu", "custom/doppler", "custom/forecast",
+    "memory", "custom/cpu", "custom/doppler", "custom/forecast",
     "custom/mailbox", "custom/nettraf",
     "pulseaudio", "battery", "clock", "network", "tray"
   ],
@@ -64,8 +64,8 @@
     "interval": 20,
     "on-click": "env BLOCK_BUTTON=1 sb-torrent"
   },
-  "custom/memory": {
-    "exec": "sb-memory",
+  "memory": {
+    "format": "🧠 {used}/{total}GiB",
     "interval": 10,
     "on-click": "env BLOCK_BUTTON=1 sb-memory"
   },
