@@ -1,0 +1,21 @@
+# mako - notification daemon for the mangowm session (dunst stays on X).
+
+font=monospace 11
+anchor=top-right
+margin=44
+width=360
+max-visible=4
+padding=12
+border-size=2
+border-radius=8
+default-timeout=6000
+icons=0
+markup=1
+
+background-color=#282828
+text-color=#ebdbb2
+border-color=#504945
+progress-color=over #458588
+
+# wal colors (regenerated on wallpaper change)
+include=/home/naimish/.cache/wal/colors-mako
