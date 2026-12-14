@@ -8,9 +8,13 @@ export XDG_SESSION_TYPE=wayland
 export MOZ_ENABLE_WAYLAND=1
 export QT_QPA_PLATFORM=wayland
 export ELECTRON_OZONE_PLATFORM_HINT=auto
-export GDK_DPI_SCALE=1.28
-export QT_SCALE_FACTOR=1.28
 export PASSWORD_STORE_CLIP_TIME=15
+
+# Native Wayland session: the X11-only scale hacks (GDK_DPI_SCALE,
+# QT_SCALE_FACTOR) double-apply here. Xwayland apps get their size from
+# Xft.dpi, which mango-xresources merges.
+export TERMINAL=foot
+export TERMINAL_PROG=foot
 
 # card1 = Intel i915 (internal eDP panel), card0 = NVIDIA (HDMI output).
 # Intel must stay first so the primary output is on the iGPU.
