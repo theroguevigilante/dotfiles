@@ -1,0 +1,26 @@
+#!/bin/sh
+
+# mango-idle: idle handling for the Mango session.
+# usage: mango-idle [run|lock|blank|unblank]
+#   run      start swayidle with the timeouts below (default)
+#   lock     lock the session
+#   blank    power off all outputs
+#   unblank  power all outputs back on
+
+outputs() {
+	wlr-randr 2>/dev/null | awk '/^[^ ]/ { print $1 }'
+}
+
+case ${1:-run} in
+	lock)    exec swaylock -f ;;
+	blank)   for o in $(outputs); do wlr-randr --output "$o" --off; done ;;
+	unblank) for o in $(outputs); do wlr-randr --output "$o" --on; done ;;
+	run)
+		exec swayidle -w \
+			timeout 600 "$0 lock" \
+			timeout 900 "$0 blank" \
+			resume "$0 unblank" \
+			before-sleep "$0 lock"
+		;;
+	*) printf 'usage: %s [run|lock|blank|unblank]\n' "${0##*/}" >&2; exit 2 ;;
+esac
