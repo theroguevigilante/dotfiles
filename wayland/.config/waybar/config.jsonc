@@ -3,13 +3,13 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 32,
+  "height": 40,
   "spacing": 4,
   "modules-left": ["mango/workspaces", "mango/layout", "mango/window"],
   "modules-right": [
     "custom/rec", "custom/tasks", "custom/bluebat", "custom/music",
     "custom/pacpackages", "custom/news", "custom/torrent",
-    "memory", "custom/cpu", "custom/doppler", "custom/forecast",
+    "memory", "custom/cpu", "custom/forecast",
     "custom/mailbox", "custom/nettraf",
     "pulseaudio", "battery", "clock", "network", "tray"
   ],
