@@ -1,26 +1,46 @@
 #!/bin/sh
 
 # mango-idle: idle handling for the Mango session.
-# usage: mango-idle [run|lock|blank|unblank]
+# usage: mango-idle [run|lock|blank|unblank|inhibit [on|off|toggle]]
 #   run      start swayidle with the timeouts below (default)
 #   lock     lock the session
 #   blank    power off all outputs
 #   unblank  power all outputs back on
+#   inhibit  pause lock/blank (e.g. while gaming); state survives in a flag
+# Timeouts (seconds) are overridable: LOCK_TIMEOUT, BLANK_TIMEOUT.
+
+lock_timeout=${LOCK_TIMEOUT:-600}
+blank_timeout=${BLANK_TIMEOUT:-900}
+flag="${XDG_RUNTIME_DIR:-/tmp}/mango-idle.inhibit"
+
+inhibited() { [ -e "$flag" ]; }
 
 outputs() {
 	wlr-randr 2>/dev/null | awk '/^[^ ]/ { print $1 }'
 }
 
 case ${1:-run} in
-	lock)    exec swaylock -f ;;
-	blank)   for o in $(outputs); do wlr-randr --output "$o" --off; done ;;
-	unblank) for o in $(outputs); do wlr-randr --output "$o" --on; done ;;
+	lock)
+		inhibited && exit 0
+		exec swaylock -f ;;
+	blank)
+		inhibited && exit 0
+		for o in $(outputs); do wlr-randr --output "$o" --off; done ;;
+	unblank)
+		for o in $(outputs); do wlr-randr --output "$o" --on; done ;;
+	inhibit)
+		case ${2:-toggle} in
+			on)     : > "$flag" ;;
+			off)    rm -f "$flag" ;;
+			toggle) if inhibited; then rm -f "$flag"; else : > "$flag"; fi ;;
+			*)      printf 'usage: %s inhibit [on|off|toggle]\n' "${0##*/}" >&2; exit 2 ;;
+		esac ;;
 	run)
 		exec swayidle -w \
-			timeout 600 "$0 lock" \
-			timeout 900 "$0 blank" \
+			timeout "$lock_timeout" "$0 lock" \
+			timeout "$blank_timeout" "$0 blank" \
 			resume "$0 unblank" \
 			before-sleep "$0 lock"
 		;;
-	*) printf 'usage: %s [run|lock|blank|unblank]\n' "${0##*/}" >&2; exit 2 ;;
+	*) printf 'usage: %s [run|lock|blank|unblank|inhibit [on|off|toggle]]\n' "${0##*/}" >&2; exit 2 ;;
 esac

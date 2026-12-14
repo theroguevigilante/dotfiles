@@ -21,9 +21,23 @@ export PASSWORD_STORE_CLIP_TIME=15
 export TERMINAL=foot
 export TERMINAL_PROG=foot
 
-# card1 = Intel i915 (internal eDP panel), card0 = NVIDIA (HDMI output).
-# Intel must stay first so the primary output is on the iGPU.
-export WLR_DRM_DEVICES=${WLR_DRM_DEVICES:-/dev/dri/card1:/dev/dri/card0}
+# Order DRM devices Intel first (primary renderer) by probing the drivers,
+# not by assuming card numbers.
+if [ -z "$WLR_DRM_DEVICES" ]; then
+	_drm_primary=
+	_drm_extra=
+	for _c in /sys/class/drm/card[0-9] /sys/class/drm/card[0-9][0-9]; do
+		[ -e "$_c/device/driver" ] || continue
+		_d=$(basename "$_c")
+		_drv=$(basename "$(readlink -f "$_c/device/driver")")
+		case $_drv in
+			i915|xe) _drm_primary="/dev/dri/$_d" ;;
+			*) _drm_extra="${_drm_extra:+$_drm_extra:}/dev/dri/$_d" ;;
+		esac
+	done
+	[ -n "$_drm_primary" ] &&
+		export WLR_DRM_DEVICES="$_drm_primary${_drm_extra:+:$_drm_extra}"
+fi
 
 # Reuse the per-user runit services already started by the X session.
 pgrep -u "$(id -un)" -x runsvdir >/dev/null ||

@@ -4,7 +4,7 @@
 
 scan() {
 	bluetoothctl scan on >/dev/null 2>&1
-	sleep 5
+	sleep "${SCAN_SECS:-5}"
 	bluetoothctl scan off >/dev/null 2>&1
 }
 
