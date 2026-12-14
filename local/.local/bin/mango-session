@@ -4,6 +4,11 @@
 # Trial session: dwm stays untouched on tty1. Run from tty2:
 #   dbus-run-session mango-session
 
+# Display managers (ly) don't start a session bus: re-exec inside one.
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
+	exec dbus-run-session -- "$0" "$@"
+fi
+
 export XDG_SESSION_TYPE=wayland
 export MOZ_ENABLE_WAYLAND=1
 export QT_QPA_PLATFORM=wayland
