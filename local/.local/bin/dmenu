@@ -1,8 +1,8 @@
 #!/bin/sh
 
 # dmenu compatibility shim: fuzzel in Wayland sessions, real dmenu on X11.
-# Maps the flags our scripts use: -i, -l N, -p PROMPT, -P (password), -fn FONT.
-# Color/size flags (-nb -nf -sb -sf -b -c -w -h -m) are accepted and dropped:
+# Maps the flags our scripts use: -i, -l N, -p PROMPT, -P (password), -w N.
+# Color/size flags (-fn -nb -nf -sb -sf -b -c -h -m) are accepted and dropped:
 # fuzzel.ini owns the styling.
 
 if [ -z "$WAYLAND_DISPLAY" ]; then
@@ -11,23 +11,39 @@ fi
 
 prompt=
 lines=
+width=
 password=0
 
 while [ $# -gt 0 ]; do
 	case $1 in
 		-l)	lines=$2; shift 2 ;;
+		-w)	width=$2; shift 2 ;;
 		-p)	prompt=$2; shift 2 ;;
 		-P)	password=1; shift ;;
 		-i)	shift ;;
-		-fn|-nb|-nf|-sb|-sf|-b|-c|-w|-h|-m)
+		-fn|-nb|-nf|-sb|-sf|-b|-c|-h|-m)
 			shift 2 ;;
 		*)	shift ;;
 	esac
 done
 
+# Buffer the list to size the window to it: fuzzel has a fixed width in
+# characters, so compute it from the longest entry (clamped 20..40).
+input="${TMPDIR:-/tmp}/fuzzel.$$"
+trap 'rm -f "$input"' EXIT
+cat > "$input" 2>/dev/null
+
+if [ -z "$width" ]; then
+	longest=$(awk '{ if (length > max) max = length } END { print max + 0 }' "$input")
+	width=$((longest + 2))
+	[ "$width" -lt 20 ] && width=20
+	[ "$width" -gt 40 ] && width=40
+fi
+
 set --
 [ -n "$prompt" ] && set -- "$@" --prompt "$prompt"
 [ -n "$lines" ] && set -- "$@" --lines "$lines"
 [ "$password" -eq 1 ] && set -- "$@" --password
+set -- "$@" --minimal-lines --width "$width"
 
-exec fuzzel --dmenu "$@"
+exec fuzzel --dmenu "$@" < "$input"

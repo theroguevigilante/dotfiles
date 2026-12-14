@@ -54,6 +54,18 @@ if [ -n "$WAYLAND_DISPLAY" ]; then
 	if [ -f "$f" ]; then
 		sed 's/^background=\([0-9a-fA-F]\{6\}\)ff$/background=\1cc/' "$f" > "$f.tmp" &&
 			mv "$f.tmp" "$f"
+	# Minimum contrast so any wallpaper yields readable colors.
+	if command -v wal-contrast-guard >/dev/null 2>&1; then
+		wal-contrast-guard 4.0 \
+			"${XDG_CACHE_HOME:-$HOME/.cache}/wal/colors-foot-dark.ini" \
+			"${XDG_CACHE_HOME:-$HOME/.cache}/wal/colors-fuzzel.ini" \
+			"${XDG_CACHE_HOME:-$HOME/.cache}/wal/colors-mako"
+	fi
+		# Readable selection pill regardless of wallpaper palette.
+		sed -e "s/^selection=.*/selection=${foreground#?}ff/" \
+			-e "s/^selection-text=.*/selection-text=${background#?}ff/" \
+			-e "s/^selection-match=.*/selection-match=${color4#?}ff/" "$f" > "$f.tmp" &&
+			mv "$f.tmp" "$f"
 	fi
 	f="${XDG_CACHE_HOME:-$HOME/.cache}/wal/colors-mako"
 	if [ -f "$f" ]; then
