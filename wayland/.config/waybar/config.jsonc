@@ -108,6 +108,8 @@
     "format": "{icon} {capacity}%",
     "format-icons": ["🛑", "🔋", "🔋", "🔋"],
     "format-charging": "🔌 {capacity}%",
+    "format-pending-charge": "🛑 {capacity}%",
+    "format-full": "🔌 {capacity}%",
     "states": { "warning": 25, "critical": 10 }
   },
   "clock": {
