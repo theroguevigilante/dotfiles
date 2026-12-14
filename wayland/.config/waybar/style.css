@@ -19,12 +19,12 @@ window#waybar {
   border-radius: 6px;
   color: @foreground;
   background: transparent;
-  opacity: 0.55;
+  opacity: 0.75;
   transition: background 150ms ease, opacity 150ms ease;
 }
 
 #workspaces button.occupied {
-  opacity: 0.85;
+  opacity: 1;
 }
 
 #workspaces button.active {
@@ -71,7 +71,7 @@ window#waybar {
 }
 
 #window {
-  color: alpha(@foreground, 0.7);
+  color: @foreground;
   font-style: italic;
 }
 
