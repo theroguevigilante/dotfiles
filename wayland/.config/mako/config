@@ -1,6 +1,6 @@
 # mako - notification daemon for the mangowm session (dunst stays on X).
 
-font=monospace 14
+font=monospace 10.5
 anchor=top-right
 margin=44
 width=360
