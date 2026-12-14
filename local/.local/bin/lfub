@@ -9,6 +9,10 @@ if [ -n "$SSH_CLIENT" ] || [ -n "$SSH_TTY" ]; then
     exit $?
 fi
 
+# ueberzugpp's layer backend is an X11 overlay; under Wayland the lf
+# previewer renders inline (chafa), so skip the dead daemon.
+[ -n "$WAYLAND_DISPLAY" ] && exec lf "$@"
+
 [ ! -d "$HOME/.cache/lf" ] && mkdir -p "$HOME/.cache/lf"
 export FIFO_UEBERZUG="$HOME/.cache/lf/ueberzug-$$"
 

@@ -8,7 +8,7 @@
 }
 
 window#waybar {
-  background: @background;
+  background: alpha(@background, 0.85);
   color: @foreground;
   border-bottom: 1px solid alpha(@foreground, 0.15);
 }
@@ -20,6 +20,7 @@ window#waybar {
   color: @foreground;
   background: transparent;
   opacity: 0.55;
+  transition: background 150ms ease, opacity 150ms ease;
 }
 
 #workspaces button.occupied {
