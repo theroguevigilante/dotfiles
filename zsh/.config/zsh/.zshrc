@@ -12,10 +12,6 @@ HISTSIZE=50000
 SAVEHIST=50000
 HISTFILE="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/history"
 setopt inc_append_history
-# Without this, terminals that send bracketed-paste markers (foot) leak
-# ESC[200~/ESC[201~ into vi mode: ESC enters vicmd and ~ toggles the case
-# of the last pasted character.
-setopt bracketedpaste
 
 # Load aliases and shortcuts if existent.
 [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/shell/shortcutrc" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/shortcutrc"
