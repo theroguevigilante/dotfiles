@@ -105,11 +105,20 @@
     "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
   },
   "battery": {
+    "bat": "BAT1",
+    "adapter": "ACAD",
+    "interval": 10,
     "format": "{icon} {capacity}%",
-    "format-icons": ["🛑", "🔋", "🔋", "🔋"],
     "format-charging": "🔌 {capacity}%",
+    "format-plugged": "🛑 {capacity}%",
     "format-pending-charge": "🛑 {capacity}%",
-    "format-full": "🔌 {capacity}%",
+    "format-full": "🛑 {capacity}%",
+    "format-icons": {
+      "charging": "🔌",
+      "plugged": "🛑",
+      "full": "🛑",
+      "default": ["🛑", "🔋", "🔋", "🔋"]
+    },
     "states": { "warning": 25, "critical": 10 }
   },
   "clock": {
