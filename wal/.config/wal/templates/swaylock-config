@@ -1,32 +1,37 @@
 # swaylock - generated from wal (template: dotfiles/wal/.config/wal/templates/swaylock-config)
 
-# Show the current wallpaper, dimmed by the alpha in the colors below.
+# Wallpaper background, heavily dimmed.
 image=/home/naimish/.local/share/bg
 scaling=fill
+color={background}dd
 
-color={background}cc
+# Slim ring, hidden while idle, no separator or inner line.
+indicator-radius=120
+indicator-thickness=6
 inside-color={background}aa
 inside-clear-color={background}aa
 inside-ver-color={background}aa
 inside-wrong-color={background}aa
-ring-color={color4}
-ring-clear-color={color7}
-ring-ver-color={color2}
-ring-wrong-color={color1}
-key-hl-color={color4}
-bs-hl-color={color1}
-caps-lock-key-hl-color={color3}
-caps-lock-bs-hl-color={color1}
-separator-color={color8}
+ring-color={color7}66
+ring-clear-color={color4}ff
+ring-ver-color={color2}ff
+ring-wrong-color={color1}ff
+line-color=00000000
+separator-color=00000000
 
-text-color={foreground}
-text-clear-color={foreground}
-text-ver-color={foreground}
-text-wrong-color={color1}
+key-hl-color={color4}ff
+bs-hl-color={color1}ff
+caps-lock-key-hl-color={color3}ff
+caps-lock-bs-hl-color={color1}ff
+caps-lock-ring-color={color3}ff
+
+text-color={foreground}ff
+text-clear-color={foreground}ff
+text-ver-color={foreground}ff
+text-wrong-color={color1}ff
+text-caps-lock-color={color3}ff
 
 font=monospace
-font-size=24
-indicator-radius=180
-indicator-thickness=8
-indicator-idle-visible
+font-size=20
+indicator-caps-lock
 show-failed-attempts
