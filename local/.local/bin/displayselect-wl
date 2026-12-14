@@ -41,7 +41,7 @@ case $(printf 'extend\nsingle\n' | dmenu -i -p "Display arrangement:") in
 		for o in $screens; do
 			[ "$o" = "$target" ] || offs="$offs --output $o --off"
 		done
-		wlr-randr --output "$target" --on $(mode_opt "$target") $offs
+		wlr-randr --output "$target" --on $(mode_opt "$target") --pos 0,0 $offs
 		;;
 	extend)
 		primary=$(printf '%s\n' "$screens" | dmenu -i -p "Select primary display:")
