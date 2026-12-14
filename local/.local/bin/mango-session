@@ -1,0 +1,23 @@
+#!/bin/sh
+
+# Launch mangowm on the current TTY with the environment Xwayland apps expect.
+# Trial session: dwm stays untouched on tty1. Run from tty2:
+#   dbus-run-session mango-session
+
+export XDG_SESSION_TYPE=wayland
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM=wayland
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+export GDK_DPI_SCALE=1.28
+export QT_SCALE_FACTOR=1.28
+export PASSWORD_STORE_CLIP_TIME=15
+
+# card1 = Intel i915 (internal eDP panel), card0 = NVIDIA (HDMI output).
+# Intel must stay first so the primary output is on the iGPU.
+export WLR_DRM_DEVICES=${WLR_DRM_DEVICES:-/dev/dri/card1:/dev/dri/card0}
+
+# Reuse the per-user runit services already started by the X session.
+pgrep -u "$(id -un)" -x runsvdir >/dev/null ||
+	setsid runsvdir "$HOME/.config/runit/sv" >>"$HOME/.cache/runit-user.log" 2>&1 &
+
+exec mango "$@"

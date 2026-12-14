@@ -1,7 +1,12 @@
 #!/bin/sh
 
 # A dmenu wrapper script for system functions.
-export WM="dwm"
+if [ -n "$WAYLAND_DISPLAY" ]; then
+	WM="mango"
+else
+	WM="dwm"
+fi
+export WM
 case "$(readlink -f /sbin/init)" in
 	*systemd*) ctl='systemctl' ;;
 	*) ctl='loginctl' ;;
@@ -14,23 +19,34 @@ wmpid(){ # This function is needed if there are multiple instances of the window
 }
 
 lock(){
-    mpc pause
-    # pauseallmpv
-    wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
-    kill -44 $(pidof dwmblocks)
-    slock
-    wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
-    kill -44 $(pidof dwmblocks)
+	mpc pause
+	# pauseallmpv
+	wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+	kill -44 $(pidof dwmblocks) 2>/dev/null
+	if [ -n "$WAYLAND_DISPLAY" ] && command -v swaylock >/dev/null 2>&1; then
+		swaylock
+	else
+		slock
+	fi
+	wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+	kill -44 $(pidof dwmblocks) 2>/dev/null
 }
 
 case "$(printf "🔒 lock\n🚪 leave $WM\n♻️ renew $WM\n🐻 hibernate\n🔃 reboot\n🖥️shutdown\n💤 sleep\n📺 display off" | dmenu -i -p 'Action: ')" in
 	'🔒 lock') lock ;;
-	"🚪 leave $WM") kill -TERM "$(wmpid)" ;;
-	"♻️ renew $WM") kill -HUP "$(wmpid)" ;;
+	"🚪 leave $WM")
+		if [ -n "$WAYLAND_DISPLAY" ]; then mmsg dispatch quit; else kill -TERM "$(wmpid)"; fi ;;
+	"♻️ renew $WM")
+		if [ -n "$WAYLAND_DISPLAY" ]; then mmsg dispatch reload_config; else kill -HUP "$(wmpid)"; fi ;;
 	'🐻 hibernate') slock $ctl hibernate -i ;;
 	'💤 sleep') slock $ctl suspend -i ;;
 	'🔃 reboot') $ctl reboot -i ;;
 	'🖥️shutdown') $ctl poweroff -i ;;
-	'📺 display off') xset dpms force off ;;
+	'📺 display off')
+		if [ -n "$WAYLAND_DISPLAY" ]; then
+			if command -v wlopm >/dev/null 2>&1; then wlopm --off '*'; else notify-send "📺 display off" "wlopm not installed"; fi
+		else
+			xset dpms force off
+		fi ;;
 	*) exit 1 ;;
 esac

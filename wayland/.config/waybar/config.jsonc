@@ -1,0 +1,126 @@
+// waybar for the mangowm session - mirrors the dwmblocks module order
+// (left: mango native tag/layout/title, right: the sb-* scripts in dwmblocks order)
+{
+  "layer": "top",
+  "position": "top",
+  "height": 30,
+  "spacing": 4,
+  "modules-left": ["mango/workspaces", "mango/layout", "mango/window"],
+  "modules-right": [
+    "custom/rec", "custom/tasks", "custom/bluebat", "custom/music",
+    "custom/pacpackages", "custom/news", "custom/torrent",
+    "custom/memory", "custom/cpu", "custom/doppler", "custom/forecast",
+    "custom/mailbox", "custom/nettraf",
+    "pulseaudio", "battery", "clock", "network", "tray"
+  ],
+
+  "mango/workspaces": {
+    "format": "{icon}",
+    "hide-empty": true,
+    "on-click": "activate",
+    "on-click-right": "toggle"
+  },
+  "mango/layout": {
+    "format": "{}"
+  },
+  "mango/window": {
+    "format": "{}",
+    "icon-size": 0
+  },
+
+  "custom/rec": {
+    "exec": "cat /tmp/recordingicon 2>/dev/null",
+    "interval": 1
+  },
+  "custom/tasks": {
+    "exec": "sb-tasks",
+    "interval": 10,
+    "on-click": "env BLOCK_BUTTON=1 sb-tasks",
+    "on-click-right": "env BLOCK_BUTTON=3 sb-tasks"
+  },
+  "custom/bluebat": {
+    "exec": "bluebat",
+    "interval": 10,
+    "on-click": "env BLOCK_BUTTON=1 bluebat"
+  },
+  "custom/music": {
+    "exec": "sb-music",
+    "interval": 5,
+    "on-click": "env BLOCK_BUTTON=1 sb-music",
+    "on-click-right": "env BLOCK_BUTTON=3 sb-music"
+  },
+  "custom/pacpackages": {
+    "exec": "sb-pacpackages",
+    "interval": 1800,
+    "on-click": "env BLOCK_BUTTON=1 sb-pacpackages"
+  },
+  "custom/news": {
+    "exec": "sb-news",
+    "interval": 1800,
+    "on-click": "env BLOCK_BUTTON=1 sb-news"
+  },
+  "custom/torrent": {
+    "exec": "sb-torrent",
+    "interval": 20,
+    "on-click": "env BLOCK_BUTTON=1 sb-torrent"
+  },
+  "custom/memory": {
+    "exec": "sb-memory",
+    "interval": 10,
+    "on-click": "env BLOCK_BUTTON=1 sb-memory"
+  },
+  "custom/cpu": {
+    "exec": "sb-cpu",
+    "interval": 10,
+    "on-click": "env BLOCK_BUTTON=1 sb-cpu"
+  },
+  "custom/doppler": {
+    "exec": "sb-doppler",
+    "interval": 60,
+    "on-click": "env BLOCK_BUTTON=1 sb-doppler"
+  },
+  "custom/forecast": {
+    "exec": "sb-forecast",
+    "interval": 1800,
+    "on-click": "env BLOCK_BUTTON=1 sb-forecast"
+  },
+  "custom/mailbox": {
+    "exec": "sb-mailbox",
+    "interval": 180,
+    "on-click": "env BLOCK_BUTTON=1 sb-mailbox"
+  },
+  "custom/nettraf": {
+    "exec": "sb-nettraf",
+    "interval": 1,
+    "on-click": "env BLOCK_BUTTON=1 sb-nettraf",
+    "on-click-right": "env BLOCK_BUTTON=3 sb-nettraf"
+  },
+
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "🔇",
+    "format-icons": { "default": ["🔊"] },
+    "on-click": "pactl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+  },
+  "battery": {
+    "format": "{icon} {capacity}%",
+    "format-icons": ["🛑", "🔋", "🔋", "🔋"],
+    "format-charging": "🔌 {capacity}%",
+    "states": { "warning": 25, "critical": 10 }
+  },
+  "clock": {
+    "format": "🕒 {:%a %d %b %H:%M}",
+    "tooltip-format": "{calendar}"
+  },
+  "network": {
+    "format-wifi": "📶 {essid}",
+    "format-ethernet": "🌐 {ifname}",
+    "format-disconnected": "❌ offline",
+    "tooltip-format": "{ipaddr}"
+  },
+  "tray": {
+    "spacing": 8
+  }
+}

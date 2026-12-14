@@ -1,0 +1,65 @@
+#!/bin/sh
+
+# Wayland display selection: wlr-randr + dmenu.
+# Mirroring is not supported by wlr-randr; only single output and extend.
+
+screens=$(wlr-randr 2>/dev/null | awk '/^[^ ]/ {print $1}')
+[ -n "$screens" ] || { notify-send "❌ No outputs" "wlr-randr listed no displays"; exit 1; }
+
+if [ "$(printf '%s\n' "$screens" | wc -l)" -lt 2 ]; then
+	notify-send "💻 Only one screen detected." "Using it in its optimal settings..."
+	exit 0
+fi
+
+mode_opt() { # output -> "--mode WxH@R" or "--preferred"
+	cur=$(wlr-randr 2>/dev/null | awk -v out="$1" '
+		$1 == out { f = 1; next }
+		/^[^ ]/  { f = 0 }
+		f && /current/ { print $1 "@" $3; exit }')
+	if [ -n "$cur" ]; then
+		res=${cur%@*}
+		rates=$(wlr-randr 2>/dev/null | awk -v out="$1" -v res="$res" '
+			$1 == out { f = 1; next }
+			/^[^ ]/  { f = 0 }
+			f && $1 == res { print $3 }' | sort -rn | awk '!seen[$0]++')
+		if [ -n "$rates" ]; then
+			choice=$(printf '%s\n' "$rates" | dmenu -i -p "Refresh rate for $1:")
+			case "$choice" in
+				''|*[!0-9.]*) ;;
+				*) printf -- '--mode %s@%s' "$res" "$choice"; return ;;
+			esac
+		fi
+	fi
+	printf -- '--preferred'
+}
+
+case $(printf 'extend\nsingle\n' | dmenu -i -p "Display arrangement:") in
+	single)
+		target=$(printf '%s\n' "$screens" | dmenu -i -p "Use which display?")
+		[ -n "$target" ] || exit 0
+		offs=
+		for o in $screens; do
+			[ "$o" = "$target" ] || offs="$offs --output $o --off"
+		done
+		wlr-randr --output "$target" --on $(mode_opt "$target") $offs
+		;;
+	extend)
+		primary=$(printf '%s\n' "$screens" | dmenu -i -p "Select primary display:")
+		[ -n "$primary" ] || exit 0
+		secondary=$(printf '%s\n' "$screens" | grep -vx "$primary" | dmenu -i -p "Select secondary display:")
+		[ -n "$secondary" ] || exit 0
+		direction=$(printf 'left\nright\nabove\nbelow\n' | dmenu -i -p "Where should $secondary be?")
+		[ -n "$direction" ] || exit 0
+		wlr-randr --output "$primary" --on $(mode_opt "$primary") \
+			--output "$secondary" --on $(mode_opt "$secondary") --"$direction"-of "$primary"
+		;;
+	*) exit 0 ;;
+esac
+
+# Fix background if the arrangement changed.
+if [ -n "$WAYLAND_DISPLAY" ]; then
+	pkill -x swaybg 2>/dev/null
+	setsid -f swaybg -i "$(readlink -f "${XDG_DATA_HOME:-$HOME/.local/share}/bg")" >/dev/null 2>&1
+else
+	setbg
+fi

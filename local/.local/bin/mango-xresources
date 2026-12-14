@@ -1,0 +1,8 @@
+#!/bin/sh
+
+# Load X resources for Xwayland apps (st, dmenu-era tools) in the Mango session.
+# Runs from mango's exec_once; Xwayland starts on demand when xrdb connects.
+
+echo "Xft.dpi: 120" | xrdb -merge
+[ -f "$HOME/.local/share/wal/xresources-wal" ] &&
+	xrdb -merge "$HOME/.local/share/wal/xresources-wal"

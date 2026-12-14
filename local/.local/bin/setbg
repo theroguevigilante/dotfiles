@@ -36,6 +36,11 @@ else
 	[ -f "$zathuraconf.bak" ] && unlink "$zathuraconf" && mv "$zathuraconf.bak" "$zathuraconf"
 fi
 
-xwallpaper --zoom "$bgloc"
+if [ -n "$WAYLAND_DISPLAY" ]; then
+	pkill -x swaybg 2>/dev/null
+	setsid -f swaybg -i "$(readlink -f "$bgloc")" >/dev/null 2>&1
+else
+	xwallpaper --zoom "$bgloc"
+fi
 # If running, dwm hit the key to refresh the color scheme.
 pidof dwm >/dev/null && xdotool key super+F5

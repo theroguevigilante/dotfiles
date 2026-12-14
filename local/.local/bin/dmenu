@@ -1,0 +1,33 @@
+#!/bin/sh
+
+# dmenu compatibility shim: fuzzel in Wayland sessions, real dmenu on X11.
+# Maps the flags our scripts use: -i, -l N, -p PROMPT, -P (password), -fn FONT.
+# Color/size flags (-nb -nf -sb -sf -b -c -w -h -m) are accepted and dropped:
+# fuzzel.ini owns the styling.
+
+if [ -z "$WAYLAND_DISPLAY" ]; then
+	exec /usr/local/bin/dmenu "$@"
+fi
+
+prompt=
+lines=
+password=0
+
+while [ $# -gt 0 ]; do
+	case $1 in
+		-l)	lines=$2; shift 2 ;;
+		-p)	prompt=$2; shift 2 ;;
+		-P)	password=1; shift ;;
+		-i)	shift ;;
+		-fn|-nb|-nf|-sb|-sf|-b|-c|-w|-h|-m)
+			shift 2 ;;
+		*)	shift ;;
+	esac
+done
+
+set --
+[ -n "$prompt" ] && set -- "$@" --prompt "$prompt"
+[ -n "$lines" ] && set -- "$@" --lines "$lines"
+[ "$password" -eq 1 ] && set -- "$@" --password
+
+exec fuzzel --dmenu "$@"
