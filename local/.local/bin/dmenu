@@ -35,9 +35,12 @@ cat > "$input" 2>/dev/null
 
 if [ -z "$width" ]; then
 	longest=$(awk '{ if (length > max) max = length } END { print max + 0 }' "$input")
+	# The prompt needs room too (displayselect asks long questions).
+	[ "${#prompt}" -gt "$longest" ] && longest=${#prompt}
+	# Readable floor for passwords and short lists.
+	[ "$longest" -lt 28 ] && longest=28
 	width=$((longest + 2))
-	[ "$width" -lt 20 ] && width=20
-	[ "$width" -gt 40 ] && width=40
+	[ "$width" -gt 60 ] && width=60
 fi
 
 set --
