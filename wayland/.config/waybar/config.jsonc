@@ -65,7 +65,7 @@
     "on-click": "env BLOCK_BUTTON=1 sb-torrent"
   },
   "memory": {
-    "format": "🧠 {used:.0f}/{total:.0f}GiB",
+    "format": "🧠 {used:.1f}/{total:.1f}GiB",
     "interval": 10,
     "on-click": "env BLOCK_BUTTON=1 sb-memory"
   },
