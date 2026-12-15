@@ -43,4 +43,21 @@ fi
 pgrep -u "$(id -un)" -x runsvdir >/dev/null ||
 	setsid runsvdir "$HOME/.config/runit/sv" >>"$HOME/.cache/runit-user.log" 2>&1 &
 
-exec mango "$@"
+# Stop services before elogind removes the runtime directory; otherwise they
+# survive with deleted sockets and wedge audio on the next login.
+cleanup() {
+	for s in "$HOME/.config/runit/sv/"*; do
+		[ -d "$s" ] && sv down "$s" 2>/dev/null
+	done
+	pkill -u "$(id -un)" -x pipewire 2>/dev/null
+	pkill -u "$(id -un)" -x wireplumber 2>/dev/null
+	sleep 1
+	pkill -u "$(id -un)" -x runsv 2>/dev/null
+	pkill -u "$(id -un)" -x runsvdir 2>/dev/null
+}
+trap cleanup 0
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
+mango "$@"
