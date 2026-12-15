@@ -23,7 +23,7 @@ key-hl-color={color4}ff
 bs-hl-color={color1}ff
 caps-lock-key-hl-color={color3}ff
 caps-lock-bs-hl-color={color1}ff
-caps-lock-ring-color={color3}ff
+ring-caps-lock-color={color3}ff
 
 text-color={foreground}ff
 text-clear-color={foreground}ff
