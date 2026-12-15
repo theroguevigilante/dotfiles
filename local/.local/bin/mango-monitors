@@ -1,0 +1,80 @@
+#!/bin/sh
+
+# Save the current wlr-randr layout as mango monitor rules so config reloads
+# and restarts keep the active monitor setup. Optional arg: primary output.
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/mango"
+state="$state_dir/monitors.conf"
+
+active=$(wlr-randr 2>/dev/null | awk '/^[^ ]/ { o = $1 } /^  Enabled: yes/ { print o }')
+[ -n "$active" ] || exit 0
+
+primary=${1:-}
+if [ -z "$primary" ]; then
+	primary=$(xrandr --query 2>/dev/null | awk '/ primary / { print $1; exit }')
+fi
+case "
+$active
+" in
+	*"
+$primary
+"*) ;;
+	*) primary=$(printf '%s\n' "$active" | sed -n '1p') ;;
+esac
+
+mkdir -p "$state_dir"
+tmp=$(mktemp "$state_dir/monitors.conf.XXXXXX") || exit 1
+trap 'rm -f "$tmp"' 0
+
+wlr-randr 2>/dev/null | awk -v primary="$primary" '
+function flush() {
+	if (name == "") return
+	if (!enabled) {
+		printf "monitor_rule=name:^%s$,disable:1\n", name
+	} else {
+		printf "monitor_rule=name:^%s$,width:%d,height:%d,refresh:%s,x:%d,y:%d,scale:%s,rr:%d", name, w, h, rate, x, y, scale, rr
+		if (name == primary) printf ",primary:1"
+		printf "\n"
+	}
+	name = ""
+}
+/^[^ ]/ {
+	flush()
+	name = $1
+	enabled = 0
+	w = h = x = y = 0
+	rate = "60"
+	scale = "1"
+	rr = 0
+	next
+}
+/^  Enabled: yes/ { enabled = 1; next }
+/^  Position: / { split($2, p, ","); x = p[1]; y = p[2]; next }
+/^  Scale: / { scale = $2; next }
+/^  Transform: / {
+	rr = ($2 == "normal") ? 0 :
+		($2 == "90") ? 1 :
+		($2 == "180") ? 2 :
+		($2 == "270") ? 3 :
+		($2 == "flipped") ? 4 :
+		($2 == "flipped-90") ? 5 :
+		($2 == "flipped-180") ? 6 :
+		($2 == "flipped-270") ? 7 : 0
+	next
+}
+/current\)/ {
+	split($1, d, "x")
+	w = d[1]
+	h = d[2]
+	rate = $3
+	next
+}
+END { flush() }
+' > "$tmp"
+
+[ -s "$tmp" ] || exit 0
+if [ -f "$state" ] && cmp -s "$tmp" "$state"; then
+	exit 0
+fi
+cat "$tmp" > "$state"
+command -v mmsg >/dev/null 2>&1 && mmsg dispatch reload_config >/dev/null 2>&1

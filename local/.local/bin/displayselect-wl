@@ -42,6 +42,7 @@ case $(printf 'extend\nsingle\n' | dmenu -i -p "Display arrangement:") in
 			[ "$o" = "$target" ] || offs="$offs --output $o --off"
 		done
 		wlr-randr --output "$target" --on $(mode_opt "$target") --pos 0,0 $offs
+		primary_out=$target
 		;;
 	extend)
 		primary=$(printf '%s\n' "$screens" | dmenu -i -p "Select primary display:")
@@ -52,9 +53,12 @@ case $(printf 'extend\nsingle\n' | dmenu -i -p "Display arrangement:") in
 		[ -n "$direction" ] || exit 0
 		wlr-randr --output "$primary" --on $(mode_opt "$primary") \
 			--output "$secondary" --on $(mode_opt "$secondary") --"$direction"-of "$primary"
+		primary_out=$primary
 		;;
 	*) exit 0 ;;
 esac
+
+command -v mango-monitors >/dev/null 2>&1 && mango-monitors "$primary_out"
 
 # Fix background if the arrangement changed.
 if [ -n "$WAYLAND_DISPLAY" ]; then
