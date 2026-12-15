@@ -5,6 +5,11 @@
 iface=$(nmcli -t -f DEVICE,TYPE device | awk -F: '$2=="wifi"{print $1; exit}')
 [ -z "$iface" ] && { notify-send "No WiFi device found"; exit 1; }
 
+scan() {
+	nmcli device wifi rescan >/dev/null 2>&1
+	sleep "${SCAN_SECS:-5}"
+}
+
 nmcli radio wifi on >/dev/null 2>&1
 
 # Show the cached list instantly and refresh it in the background for the
@@ -27,8 +32,12 @@ menu=$(printf '%s\n' "$list" | awk -F: '
 	}')
 [ -z "$menu" ] && { notify-send "No WiFi networks found"; exit 1; }
 
-select=$(printf '%s\n' "$menu" | dmenu -l 10 -fn Monospace-15) || exit 0
+select=$( { printf '%s\n' "$menu"; printf '⋯ scan for new networks\n'; } | dmenu -l 10 -fn Monospace-15) || exit 0
 [ -z "$select" ] && exit 0
+
+case "$select" in
+	'⋯ scan for new networks') scan; exec "$0" ;;
+esac
 
 ssid=$(printf '%s' "$select" | sed -E 's/ \([0-9]+%.*$//')
 connected=$(printf '%s\n' "$list" | awk -F: -v s="$ssid" '$2==s && $4=="*"{found=1} END{print found+0}')
