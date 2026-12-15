@@ -1,0 +1,22 @@
+#!/bin/sh
+
+cache="${XDG_RUNTIME_DIR:-/tmp}/xdpw-chooser.choice"
+list="${XDG_RUNTIME_DIR:-/tmp}/xdpw-chooser.list.$$"
+trap 'rm -f "$list"' 0
+cat > "$list"
+
+if [ -s "$cache" ]; then
+	saved=$(sed -n '1p' "$cache")
+	ts=$(sed -n '2p' "$cache")
+	rm -f "$cache"
+	now=$(date +%s)
+	if [ -n "$saved" ] && [ $((now - ${ts:-0})) -le 60 ] && grep -Fxq -e "$saved" "$list"; then
+		printf '%s\n' "$saved"
+		exit 0
+	fi
+fi
+
+choice=$(fuzzel -d -l 10 -p 'Select a source to share:' < "$list") || exit $?
+[ -n "$choice" ] || exit 1
+printf '%s\n%s\n' "$choice" "$(date +%s)" > "$cache"
+printf '%s\n' "$choice"
