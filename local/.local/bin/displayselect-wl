@@ -6,10 +6,39 @@
 screens=$(wlr-randr 2>/dev/null | awk '/^[^ ]/ {print $1}')
 [ -n "$screens" ] || { notify-send "❌ No outputs" "wlr-randr listed no displays"; exit 1; }
 
-if [ "$(printf '%s\n' "$screens" | wc -l)" -lt 2 ]; then
-	notify-send "💻 Only one screen detected." "Using it in its optimal settings..."
-	exit 0
-fi
+mode60() { # output -> "--mode WxH@60" (nearest rate) or "--preferred"
+	out=$1
+	res=$(wlr-randr 2>/dev/null | awk -v out="$out" '
+		$1 == out { f = 1; next }
+		/^[^ ]/  { f = 0 }
+		f && /current/ && cur == "" { cur = $1 }
+		f && /preferred/ && pref == "" { pref = $1 }
+		f && $1 ~ /^[0-9]+x[0-9]+$/ { modes = modes $1 " " }
+		END {
+			r = cur != "" ? cur : pref
+			if (r == "") { split(modes, m, " "); r = m[1] }
+			print r
+		}')
+	if [ -n "$res" ]; then
+		rates=$(wlr-randr 2>/dev/null | awk -v out="$out" -v res="$res" '
+			$1 == out { f = 1; next }
+			/^[^ ]/  { f = 0 }
+			f && $1 == res { print $3 }' | sort -rn | awk '!seen[$0]++')
+		best=$(printf '%s\n' "$rates" | awk '
+			BEGIN { target = 60; best = 1e9 }
+			$1 != "" {
+				d = $1 - target
+				if (d < 0) d = -d
+				if (d < best) { best = d; choice = $1 }
+			}
+			END { if (choice != "") print choice }')
+		if [ -n "$best" ]; then
+			printf -- '--mode %s@%s' "$res" "$best"
+			return
+		fi
+	fi
+	printf -- '--preferred'
+}
 
 mode_opt() { # output -> "--mode WxH@R" or "--preferred"
 	cur=$(wlr-randr 2>/dev/null | awk -v out="$1" '
@@ -33,30 +62,37 @@ mode_opt() { # output -> "--mode WxH@R" or "--preferred"
 	printf -- '--preferred'
 }
 
-case $(printf 'extend\nsingle\n' | dmenu -i -p "Display arrangement:") in
-	single)
-		target=$(printf '%s\n' "$screens" | dmenu -i -p "Use which display?")
-		[ -n "$target" ] || exit 0
-		offs=
-		for o in $screens; do
-			[ "$o" = "$target" ] || offs="$offs --output $o --off"
-		done
-		wlr-randr --output "$target" --on $(mode_opt "$target") --pos 0,0 $offs
-		primary_out=$target
-		;;
-	extend)
-		primary=$(printf '%s\n' "$screens" | dmenu -i -p "Select primary display:")
-		[ -n "$primary" ] || exit 0
-		secondary=$(printf '%s\n' "$screens" | grep -vx "$primary" | dmenu -i -p "Select secondary display:")
-		[ -n "$secondary" ] || exit 0
-		direction=$(printf 'left\nright\nabove\nbelow\n' | dmenu -i -p "Where should $secondary be?")
-		[ -n "$direction" ] || exit 0
-		wlr-randr --output "$primary" --on $(mode_opt "$primary") \
-			--output "$secondary" --on $(mode_opt "$secondary") --"$direction"-of "$primary"
-		primary_out=$primary
-		;;
-	*) exit 0 ;;
-esac
+if [ "$(printf '%s\n' "$screens" | wc -l)" -lt 2 ]; then
+	target=$screens
+	wlr-randr --output "$target" --on $(mode60 "$target") --pos 0,0
+	primary_out=$target
+	notify-send "💻 Only one screen detected." "Using it at 60 Hz..."
+else
+	case $(printf 'extend\nsingle\n' | dmenu -i -p "Display arrangement:") in
+		single)
+			target=$(printf '%s\n' "$screens" | dmenu -i -p "Use which display?")
+			[ -n "$target" ] || exit 0
+			offs=
+			for o in $screens; do
+				[ "$o" = "$target" ] || offs="$offs --output $o --off"
+			done
+			wlr-randr --output "$target" --on $(mode_opt "$target") --pos 0,0 $offs
+			primary_out=$target
+			;;
+		extend)
+			primary=$(printf '%s\n' "$screens" | dmenu -i -p "Select primary display:")
+			[ -n "$primary" ] || exit 0
+			secondary=$(printf '%s\n' "$screens" | grep -vx "$primary" | dmenu -i -p "Select secondary display:")
+			[ -n "$secondary" ] || exit 0
+			direction=$(printf 'left\nright\nabove\nbelow\n' | dmenu -i -p "Where should $secondary be?")
+			[ -n "$direction" ] || exit 0
+			wlr-randr --output "$primary" --on $(mode_opt "$primary") \
+				--output "$secondary" --on $(mode_opt "$secondary") --"$direction"-of "$primary"
+			primary_out=$primary
+			;;
+		*) exit 0 ;;
+	esac
+fi
 
 command -v mango-monitors >/dev/null 2>&1 && mango-monitors "$primary_out"
 
